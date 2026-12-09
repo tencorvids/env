@@ -1,28 +1,27 @@
 -- stylua: ignore start
 -- LSP Config
 
--- Use Espressif clangd and discover system headers from the ESP cross-compilers.
-vim.lsp.config("clangd", {
-    cmd = {
-        vim.fn.expand("~/.espressif/tools/esp-clang/esp-19.1.2_20250312/esp-clang/bin/clangd"),
-        "--query-driver=" .. table.concat({
-            vim.fn.expand("~/.espressif") .. "/tools/riscv32-esp-elf/esp-14.2.0_20241119/riscv32-esp-elf/bin/riscv32-esp-elf-*",
-            vim.fn.expand("~/.espressif") .. "/tools/xtensa-esp-elf/esp-14.2.0_20241119/xtensa-esp-elf/bin/xtensa-esp*-elf-*",
-        }, ","),
-    },
-})
-
--- Leave C/C++ to clangd so SourceKit does not emit host-toolchain diagnostics.
-vim.lsp.config("sourcekit", {
-    filetypes = { "swift", "objc", "objcpp" },
-})
+-- Use EIM's clangd and query the ESP cross-compilers for system headers.
+local esp_tools = vim.fn.expand("~/.espressif/tools")
+local esp_clangd = esp_tools .. "/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd"
+if vim.fn.executable(esp_clangd) == 1 then
+    vim.lsp.config("clangd", {
+        cmd = {
+            esp_clangd,
+            "--resource-dir=" .. esp_tools .. "/esp-clang/esp-21.1.3_20260408/esp-clang/lib/clang/21",
+            "--query-driver=" .. table.concat({
+                esp_tools .. "/riscv32-esp-elf/esp-15.2.0_20251204/riscv32-esp-elf/bin/riscv32-esp-elf-*",
+                esp_tools .. "/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp*-elf-*",
+            }, ","),
+        },
+    })
+end
 
 local servers = {
 	"clangd",
 	"gopls",
 	"lua_ls",
     "emmet_language_server",
-    "sourcekit",
     "tsc",
     "tailwindcss",
     "oxfmt",
